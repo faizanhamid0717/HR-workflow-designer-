@@ -6,7 +6,7 @@ export const INITIAL_NODES: Node[] = [
   {
     id: '1',
     type: NodeType.START,
-    data: { label: 'New Hire Trigger' },
+    data: { label: 'Start' },
     position: { x: 250, y: 50 },
   },
 ];

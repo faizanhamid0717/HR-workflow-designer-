@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HR Workflow Designer</title>
+    <title>FlowArchitect Pro - Workflow Designer</title>
+    <meta name="description" content="A professional visual editor for designing and simulating complex business workflows." />
     
     <!-- Google Fonts for Material UI -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
@@ -20,26 +21,30 @@
       body, html, #root {
         height: 100%;
         margin: 0;
-        /* MUI uses Roboto by default */
-        font-family: 'Roboto', sans-serif;
+        /* Inter is standard for modern SaaS apps */
+        font-family: 'Inter', sans-serif;
         background-color: #f8fafc;
+        overflow: hidden; /* Prevent body scroll, handle in app */
       }
     </style>
   <script type="importmap">
 {
   "imports": {
-    "react/": "https://aistudiocdn.com/react@^19.2.1/",
-    "react": "https://aistudiocdn.com/react@^19.2.1",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
-    "react-dom": "https://aistudiocdn.com/react-dom@^19.2.1",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
-    "reactflow/": "https://aistudiocdn.com/reactflow@^11.11.4/",
-    "reactflow": "https://aistudiocdn.com/reactflow@^11.11.4",
-    "@mui/material": "https://esm.sh/@mui/material@6.1.7?external=react,react-dom",
-    "@mui/material/": "https://esm.sh/@mui/material@6.1.7&external=react,react-dom/",
-    "@emotion/react": "https://esm.sh/@emotion/react@11.13.3?external=react",
-    "@emotion/styled": "https://esm.sh/@emotion/styled@11.13.0?external=react,@emotion/react",
-    "path": "https://aistudiocdn.com/path@^0.12.7",
+    "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+    "react/": "https://esm.sh/react@18.2.0/",
+    "react": "https://esm.sh/react@18.2.0?deps=react@18.2.0",
+    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client?deps=react@18.2.0",
+    "react-dom/": "https://esm.sh/react-dom@18.2.0/?deps=react@18.2.0",
+    "react-dom": "https://esm.sh/react-dom@18.2.0?deps=react@18.2.0",
+    "lucide-react": "https://esm.sh/lucide-react@0.263.1?deps=react@18.2.0",
+    "reactflow": "https://esm.sh/reactflow@11.10.1?deps=react@18.2.0,react-dom@18.2.0",
+    "@mui/material": "https://esm.sh/@mui/material@5.14.5?deps=react@18.2.0,react-dom@18.2.0",
+    "@mui/material/styles": "https://esm.sh/@mui/material@5.14.5/styles?deps=react@18.2.0,react-dom@18.2.0",
+    "@mui/material/": "https://esm.sh/@mui/material@5.14.5/?deps=react@18.2.0,react-dom@18.2.0",
+    "@emotion/react": "https://esm.sh/@emotion/react@11.11.1?deps=react@18.2.0",
+    "@emotion/styled": "https://esm.sh/@emotion/styled@11.11.0?deps=react@18.2.0,@emotion/react@11.11.1",
+    "path": "https://esm.sh/path-browserify",
+    "url": "https://esm.sh/url",
     "vite": "https://aistudiocdn.com/vite@^7.2.6",
     "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1"
   }

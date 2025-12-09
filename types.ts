@@ -1,4 +1,4 @@
-import { Node, Edge } from 'reactflow';
+import { Node, Edge, Viewport } from 'reactflow';
 
 export enum NodeType {
   START = 'startNode',
@@ -60,4 +60,14 @@ export interface SimulationResult {
   success: boolean;
   logs: SimulationLog[];
   errors?: string[];
+}
+
+// Storage Types
+export interface SavedWorkflow {
+  id: string;
+  name: string;
+  nodes: Node[];
+  edges: Edge[];
+  viewport: Viewport;
+  updatedAt: string;
 }

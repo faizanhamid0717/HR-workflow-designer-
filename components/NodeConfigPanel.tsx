@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
 import { NodeType, AutomationAction } from '../types';
 import { fetchAutomations } from '../services/apiService';
-import { X } from 'lucide-react';
+import { X, Settings2, Copy } from 'lucide-react';
 import { 
     Box, 
     Typography, 
@@ -13,9 +13,10 @@ import {
     FormControl, 
     InputLabel,
     Paper,
-    Divider,
     Stack,
-    Chip
+    Chip,
+    Fade,
+    Tooltip
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -23,17 +24,20 @@ interface NodeConfigPanelProps {
   selectedNode: Node | null;
   setNodes: React.Dispatch<React.SetStateAction<Node[]>>;
   onClose: () => void;
+  onDuplicate: () => void;
 }
 
-const PanelContainer = styled(Paper)(({ theme }) => ({
-    width: 340,
-    height: '100%',
+const FloatingPanel = styled(Paper)(({ theme }) => ({
+    width: 320,
+    maxHeight: 'calc(100vh - 120px)',
     display: 'flex',
     flexDirection: 'column',
-    borderLeft: `1px solid ${theme.palette.divider}`,
-    zIndex: 10,
-    borderRadius: 0,
-    backgroundColor: theme.palette.background.paper,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backdropFilter: 'blur(10px)',
+    borderRadius: 12,
+    boxShadow: theme.shadows[6],
+    overflow: 'hidden',
+    border: `1px solid ${theme.palette.divider}`,
 }));
 
 const Header = styled(Box)(({ theme }) => ({
@@ -42,26 +46,23 @@ const Header = styled(Box)(({ theme }) => ({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: theme.palette.grey[50],
+    background: `linear-gradient(to right, ${theme.palette.grey[50]}, white)`,
 }));
 
 const Content = styled(Box)(({ theme }) => ({
-    padding: theme.spacing(2),
+    padding: theme.spacing(3),
     flex: 1,
     overflowY: 'auto',
-    fontSize: '0.875rem',
 }));
 
-const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNodes, onClose }) => {
+const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNodes, onClose, onDuplicate }) => {
   const [automations, setAutomations] = useState<AutomationAction[]>([]);
   const [formData, setFormData] = useState<any>({});
 
-  // Fetch automations only once
   useEffect(() => {
     fetchAutomations().then(setAutomations);
   }, []);
 
-  // Update local form state when selection changes
   useEffect(() => {
     if (selectedNode) {
       setFormData({ ...selectedNode.data });
@@ -74,7 +75,6 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
     const newData = { ...formData, [field]: value };
     setFormData(newData);
     
-    // Update React Flow state immediately
     setNodes((nds) =>
       nds.map((node) => {
         if (node.id === selectedNode.id) {
@@ -89,19 +89,21 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
     switch (selectedNode.type) {
       case NodeType.START:
         return (
-          <Stack spacing={3}>
+          <Stack spacing={2.5}>
                <TextField
                  label="Workflow Title"
                   variant="outlined"
                  fullWidth
                  size="small"
-                 sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                  value={formData.label || ''}
                  onChange={(e) => handleChange('label', e.target.value)}
                />
-               <Paper variant="outlined" sx={{ p: 2, bgcolor: 'primary.50', borderColor: 'primary.100' }}>
-                   <Typography variant="caption" color="primary.main">
-                       Start nodes can be configured with trigger metadata in a real backend environment.
+               <Paper variant="outlined" sx={{ p: 2, bgcolor: 'primary.50', borderColor: 'primary.100', borderRadius: 2 }}>
+                   <Typography variant="caption" color="primary.main" fontWeight={500}>
+                       Start Trigger
+                   </Typography>
+                   <Typography variant="caption" display="block" color="text.secondary" mt={0.5}>
+                       Configures how this workflow is initiated (e.g., API call, Form Submission).
                    </Typography>
                </Paper>
           </Stack>
@@ -109,13 +111,12 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
 
       case NodeType.TASK:
         return (
-          <Stack spacing={2}>
+          <Stack spacing={2.5}>
              <TextField
                label="Task Title"
                variant="outlined"
                fullWidth
                size="small"
-               sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                value={formData.label || ''}
                onChange={(e) => handleChange('label', e.target.value)}
              />
@@ -124,9 +125,8 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
                variant="outlined"
                fullWidth
                multiline
-               rows={2}
+               rows={3}
                size="small"
-               sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                value={formData.description || ''}
                onChange={(e) => handleChange('description', e.target.value)}
              />
@@ -136,35 +136,34 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
                fullWidth
                size="small"
                placeholder="e.g. hr-onboarding"
-               sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                value={formData.assignee || ''}
                onChange={(e) => handleChange('assignee', e.target.value)}
              />
              <TextField
                label="Due Date"
-               type="date"
+               type={formData.dueDate ? "date" : "text"}
                variant="outlined"
                fullWidth
                size="small"
-               sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                value={formData.dueDate || ''}
                onChange={(e) => handleChange('dueDate', e.target.value)}
-               InputLabelProps={{
-                 shrink: true,
+               onFocus={(e) => (e.target as HTMLInputElement).type = 'date'}
+               onBlur={(e) => {
+                 if (!e.target.value) (e.target as HTMLInputElement).type = 'text';
                }}
+               InputLabelProps={{ shrink: true }}
              />
           </Stack>
         );
 
       case NodeType.APPROVAL:
          return (
-            <Stack spacing={2}>
+            <Stack spacing={2.5}>
                 <TextField
                    label="Step Name"
                    variant="outlined"
                    fullWidth
                    size="small"
-                   sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                    value={formData.label || ''}
                    onChange={(e) => handleChange('label', e.target.value)}
                  />
@@ -180,6 +179,7 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
                         <MenuItem value="HRBP">HR Business Partner</MenuItem>
                         <MenuItem value="Director">Director</MenuItem>
                         <MenuItem value="IT_Admin">IT Admin</MenuItem>
+                        <MenuItem value="Finance">Finance Controller</MenuItem>
                     </Select>
                 </FormControl>
                 <TextField
@@ -188,7 +188,6 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
                     variant="outlined"
                     fullWidth
                     size="small"
-                    sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                     value={formData.autoApproveThreshold || 0}
                     onChange={(e) => handleChange('autoApproveThreshold', parseInt(e.target.value))}
                 />
@@ -198,13 +197,12 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
       case NodeType.AUTOMATION:
         const selectedAction = automations.find(a => a.id === formData.actionId);
         return (
-            <Stack spacing={2}>
+            <Stack spacing={2.5}>
                  <TextField
                    label="Step Name"
                    variant="outlined"
                    fullWidth
                    size="small"
-                   sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                    value={formData.label || ''}
                    onChange={(e) => handleChange('label', e.target.value)}
                  />
@@ -222,9 +220,11 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
                     </Select>
                 </FormControl>
                 {selectedAction && (
-                    <Paper variant="outlined" sx={{ p: 1.5, bgcolor: 'grey.50' }}>
-                        <Typography variant="caption" sx={{ mb: 1, color: 'text.secondary', display: 'block', fontWeight: 600 }}>PARAMETERS</Typography>
-                        <Stack spacing={1}>
+                    <Paper variant="outlined" sx={{ p: 2, bgcolor: 'grey.50', borderRadius: 2 }}>
+                        <Typography variant="caption" fontWeight="bold" sx={{ mb: 1, display: 'block', color: 'text.secondary', textTransform: 'uppercase' }}>
+                            Parameters
+                        </Typography>
+                        <Stack spacing={2}>
                             {selectedAction.params.map(param => (
                                 <TextField
                                     key={param}
@@ -232,8 +232,7 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
                                     variant="outlined"
                                     fullWidth
                                     size="small"
-                                    placeholder={`Enter value`}
-                                    sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
+                                    placeholder="Enter value..."
                                 />
                             ))}
                         </Stack>
@@ -244,13 +243,12 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
 
       case NodeType.END:
         return (
-            <Stack spacing={2}>
+            <Stack spacing={2.5}>
                 <TextField
                    label="Step Name"
                    variant="outlined"
                    fullWidth
                    size="small"
-                   sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                    value={formData.label || ''}
                    onChange={(e) => handleChange('label', e.target.value)}
                  />
@@ -259,9 +257,8 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
                    variant="outlined"
                    fullWidth
                    multiline
-                   rows={2}
+                   rows={3}
                    size="small"
-                   sx={{ '& .MuiInputBase-input': { fontSize: '0.875rem', padding: '8px 12px' } }}
                    value={formData.endMessage || ''}
                    onChange={(e) => handleChange('endMessage', e.target.value)}
                  />
@@ -274,28 +271,41 @@ const NodeConfigPanel: React.FC<NodeConfigPanelProps> = ({ selectedNode, setNode
   };
 
   return (
-    <PanelContainer elevation={4}>
-      <Header>
-        <Typography variant="subtitle1" fontWeight="bold">Configuration</Typography>
-        <IconButton size="small" onClick={onClose}>
-            <X size={18} />
-        </IconButton>
-      </Header>
-      <Content>
-        <Box sx={{ mb: 3 }}>
-            <Chip 
-                label={`${selectedNode.type} Node`} 
-                size="small" 
-                color="default" 
-                sx={{ borderRadius: 1, textTransform: 'uppercase', fontWeight: 600, fontSize: '0.7rem' }} 
-            />
-            <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1, fontFamily: 'monospace' }}>
-                ID: {selectedNode.id}
-            </Typography>
-        </Box>
-        {renderFields()}
-      </Content>
-    </PanelContainer>
+    <Fade in={!!selectedNode}>
+      <FloatingPanel elevation={4}>
+        <Header>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Settings2 size={18} />
+              <Typography variant="subtitle2" fontWeight="bold">Properties</Typography>
+          </Box>
+          <Box>
+            <Tooltip title="Duplicate Node">
+                <IconButton size="small" onClick={onDuplicate} sx={{ mr: 0.5 }}>
+                    <Copy size={16} />
+                </IconButton>
+            </Tooltip>
+            <IconButton size="small" onClick={onClose}>
+                <X size={18} />
+            </IconButton>
+          </Box>
+        </Header>
+        <Content>
+          <Box sx={{ mb: 3 }}>
+              <Chip 
+                  label={`${selectedNode.type.replace('Node', '')}`} 
+                  size="small" 
+                  color="primary"
+                  variant="outlined"
+                  sx={{ borderRadius: 1, textTransform: 'uppercase', fontWeight: 700, fontSize: '0.7rem' }} 
+              />
+              <Typography variant="caption" display="block" color="text.disabled" sx={{ mt: 0.5, fontFamily: 'monospace' }}>
+                  #{selectedNode.id}
+              </Typography>
+          </Box>
+          {renderFields()}
+        </Content>
+      </FloatingPanel>
+    </Fade>
   );
 };
 

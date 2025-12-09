@@ -24,6 +24,7 @@ export const useWorkflow = () => {
       if (!nodeExists) {
         setSelectedNode(null);
       } else {
+        // Update selectedNode data if it changes
         if (nodeExists !== selectedNode) {
             setSelectedNode(nodeExists);
         }
@@ -92,6 +93,7 @@ export const useWorkflow = () => {
     setReactFlowInstance,
     selectedNode,
     setSelectedNode,
-    setNodes,
+    setNodes, // Exposed for loading functionality
+    setEdges, // Exposed for loading functionality
   };
 };

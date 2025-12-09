@@ -1,12 +1,13 @@
 import { Edge, Node } from 'reactflow';
 import { AutomationAction, NodeType, SimulationResult, SimulationLog } from '../types';
 
-// Mock Data
+// Mock Data - Generic Actions
 const MOCK_AUTOMATIONS: AutomationAction[] = [
   { id: 'send_email', label: 'Send Email', params: ['to', 'subject', 'body'] },
-  { id: 'generate_doc', label: 'Generate PDF Document', params: ['template_id', 'recipient_name'] },
-  { id: 'slack_notify', label: 'Send Slack Notification', params: ['channel', 'message'] },
-  { id: 'create_jira', label: 'Create Jira Ticket', params: ['project', 'summary'] },
+  { id: 'http_request', label: 'HTTP Webhook', params: ['url', 'method', 'payload'] },
+  { id: 'slack_notify', label: 'Slack Notification', params: ['channel', 'message'] },
+  { id: 'update_crm', label: 'Update CRM Record', params: ['record_id', 'status'] },
+  { id: 'generate_report', label: 'Generate PDF Report', params: ['template', 'output_path'] },
 ];
 
 /**
@@ -16,18 +17,21 @@ export const fetchAutomations = async (): Promise<AutomationAction[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve(MOCK_AUTOMATIONS);
-    }, 500); 
+    }, 500); // Simulate network latency
   });
 };
 
-
+/**
+ * Simulates POST /simulate
+ * Validates the workflow and executes a mock run.
+ */
 export const simulateWorkflow = async (nodes: Node[], edges: Edge[]): Promise<SimulationResult> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       const logs: SimulationLog[] = [];
       const errors: string[] = [];
 
-
+      // 1. Validation: Check for Start Node
       const startNode = nodes.find((n) => n.type === NodeType.START);
       if (!startNode) {
         resolve({
@@ -38,7 +42,7 @@ export const simulateWorkflow = async (nodes: Node[], edges: Edge[]): Promise<Si
         return;
       }
 
-
+      // 2. Traversal Simulation (Simple BFS/DFS mock)
       let currentNode: Node | undefined = startNode;
       let step = 1;
       const visited = new Set<string>();
@@ -51,22 +55,23 @@ export const simulateWorkflow = async (nodes: Node[], edges: Edge[]): Promise<Si
         visited.add(currentNode.id);
 
         let statusMessage = 'Executed successfully';
-  
+        
+        // Node specific logic simulation
         switch (currentNode.type) {
             case NodeType.START:
-                statusMessage = 'Workflow initiated.';
+                statusMessage = 'Workflow triggered.';
                 break;
             case NodeType.TASK:
-                statusMessage = `Task assigned to ${currentNode.data.assignee || 'Unassigned'}.`;
+                statusMessage = `User task created for ${currentNode.data.assignee || 'General Pool'}.`;
                 break;
             case NodeType.APPROVAL:
-                statusMessage = `Waiting for approval from ${currentNode.data.approverRole || 'Admin'}.`;
+                statusMessage = `Pending approval from role: ${currentNode.data.approverRole || 'Admin'}.`;
                 break;
             case NodeType.AUTOMATION:
-                statusMessage = `Triggered automation: ${currentNode.data.actionId || 'None'}.`;
+                statusMessage = `System Action executed: ${currentNode.data.actionId || 'Generic'}.`;
                 break;
             case NodeType.END:
-                statusMessage = `Workflow ended. ${currentNode.data.endMessage || ''}`;
+                statusMessage = `Process complete. ${currentNode.data.endMessage || ''}`;
                 break;
         }
 
@@ -89,6 +94,7 @@ export const simulateWorkflow = async (nodes: Node[], edges: Edge[]): Promise<Si
         if (outgoingEdge) {
           currentNode = nodes.find((n) => n.id === outgoingEdge.target);
         } else {
+          // If not an end node and no outgoing edge, it's a dead end
           if (currentNode.type !== NodeType.END) {
              logs.push({
                 step: step++,
@@ -109,6 +115,6 @@ export const simulateWorkflow = async (nodes: Node[], edges: Edge[]): Promise<Si
         logs,
         errors: errors.length > 0 ? errors : undefined,
       });
-    }, 1000); 
+    }, 1000); // Simulate processing time
   });
 };
